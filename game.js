@@ -822,81 +822,121 @@ document.addEventListener('keyup', (e) => {
 
 // タッチ操作の初期化
 function initializeTouchControls() {
-    const leftBtn = document.getElementById('leftBtn');
-    const rightBtn = document.getElementById('rightBtn');
-    const jumpBtn = document.getElementById('jumpBtn');
-    
-    if (!leftBtn || !rightBtn || !jumpBtn) return;
-    
-    // 左ボタン
-    leftBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        game.keys['ArrowLeft'] = true;
-        leftBtn.classList.add('pressed');
-    });
-    
-    leftBtn.addEventListener('touchend', (e) => {
-        e.preventDefault();
-        game.keys['ArrowLeft'] = false;
-        leftBtn.classList.remove('pressed');
-    });
-    
-    // 右ボタン
-    rightBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        game.keys['ArrowRight'] = true;
-        rightBtn.classList.add('pressed');
-    });
-    
-    rightBtn.addEventListener('touchend', (e) => {
-        e.preventDefault();
-        game.keys['ArrowRight'] = false;
-        rightBtn.classList.remove('pressed');
-    });
-    
-    // ジャンプボタン
-    jumpBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        game.keys[' '] = true;
-        jumpBtn.classList.add('pressed');
-    });
-    
-    jumpBtn.addEventListener('touchend', (e) => {
-        e.preventDefault();
-        game.keys[' '] = false;
-        jumpBtn.classList.remove('pressed');
-    });
-    
-    // マウスイベントも追加（デスクトップでのテスト用）
-    leftBtn.addEventListener('mousedown', () => {
-        game.keys['ArrowLeft'] = true;
-        leftBtn.classList.add('pressed');
-    });
-    
-    leftBtn.addEventListener('mouseup', () => {
-        game.keys['ArrowLeft'] = false;
-        leftBtn.classList.remove('pressed');
-    });
-    
-    rightBtn.addEventListener('mousedown', () => {
-        game.keys['ArrowRight'] = true;
-        rightBtn.classList.add('pressed');
-    });
-    
-    rightBtn.addEventListener('mouseup', () => {
-        game.keys['ArrowRight'] = false;
-        rightBtn.classList.remove('pressed');
-    });
-    
-    jumpBtn.addEventListener('mousedown', () => {
-        game.keys[' '] = true;
-        jumpBtn.classList.add('pressed');
-    });
-    
-    jumpBtn.addEventListener('mouseup', () => {
-        game.keys[' '] = false;
-        jumpBtn.classList.remove('pressed');
-    });
+    // DOMが完全に読み込まれるまで待つ
+    setTimeout(() => {
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        const jumpBtn = document.getElementById('jumpBtn');
+        
+        console.log('Touch controls initializing...', { leftBtn, rightBtn, jumpBtn });
+        
+        if (!leftBtn || !rightBtn || !jumpBtn) {
+            console.error('Touch buttons not found!');
+            return;
+        }
+        
+        // 左ボタンのイベント
+        function handleLeftStart(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            game.keys['ArrowLeft'] = true;
+            game.keys['a'] = true;
+            leftBtn.classList.add('pressed');
+            console.log('Left button pressed');
+        }
+        
+        function handleLeftEnd(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            game.keys['ArrowLeft'] = false;
+            game.keys['a'] = false;
+            leftBtn.classList.remove('pressed');
+            console.log('Left button released');
+        }
+        
+        // 右ボタンのイベント
+        function handleRightStart(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            game.keys['ArrowRight'] = true;
+            game.keys['d'] = true;
+            rightBtn.classList.add('pressed');
+            console.log('Right button pressed');
+        }
+        
+        function handleRightEnd(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            game.keys['ArrowRight'] = false;
+            game.keys['d'] = false;
+            rightBtn.classList.remove('pressed');
+            console.log('Right button released');
+        }
+        
+        // ジャンプボタンのイベント
+        function handleJumpStart(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            game.keys[' '] = true;
+            game.keys['ArrowUp'] = true;
+            game.keys['w'] = true;
+            jumpBtn.classList.add('pressed');
+            console.log('Jump button pressed');
+        }
+        
+        function handleJumpEnd(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            game.keys[' '] = false;
+            game.keys['ArrowUp'] = false;
+            game.keys['w'] = false;
+            jumpBtn.classList.remove('pressed');
+            console.log('Jump button released');
+        }
+        
+        // タッチイベント
+        leftBtn.addEventListener('touchstart', handleLeftStart, { passive: false });
+        leftBtn.addEventListener('touchend', handleLeftEnd, { passive: false });
+        leftBtn.addEventListener('touchcancel', handleLeftEnd, { passive: false });
+        
+        rightBtn.addEventListener('touchstart', handleRightStart, { passive: false });
+        rightBtn.addEventListener('touchend', handleRightEnd, { passive: false });
+        rightBtn.addEventListener('touchcancel', handleRightEnd, { passive: false });
+        
+        jumpBtn.addEventListener('touchstart', handleJumpStart, { passive: false });
+        jumpBtn.addEventListener('touchend', handleJumpEnd, { passive: false });
+        jumpBtn.addEventListener('touchcancel', handleJumpEnd, { passive: false });
+        
+        // マウスイベント（デスクトップ用）
+        leftBtn.addEventListener('mousedown', handleLeftStart);
+        leftBtn.addEventListener('mouseup', handleLeftEnd);
+        leftBtn.addEventListener('mouseleave', handleLeftEnd);
+        
+        rightBtn.addEventListener('mousedown', handleRightStart);
+        rightBtn.addEventListener('mouseup', handleRightEnd);
+        rightBtn.addEventListener('mouseleave', handleRightEnd);
+        
+        jumpBtn.addEventListener('mousedown', handleJumpStart);
+        jumpBtn.addEventListener('mouseup', handleJumpEnd);
+        jumpBtn.addEventListener('mouseleave', handleJumpEnd);
+        
+        // ポインターイベント（より広範囲のデバイス対応）
+        if ('PointerEvent' in window) {
+            leftBtn.addEventListener('pointerdown', handleLeftStart);
+            leftBtn.addEventListener('pointerup', handleLeftEnd);
+            leftBtn.addEventListener('pointercancel', handleLeftEnd);
+            
+            rightBtn.addEventListener('pointerdown', handleRightStart);
+            rightBtn.addEventListener('pointerup', handleRightEnd);
+            rightBtn.addEventListener('pointercancel', handleRightEnd);
+            
+            jumpBtn.addEventListener('pointerdown', handleJumpStart);
+            jumpBtn.addEventListener('pointerup', handleJumpEnd);
+            jumpBtn.addEventListener('pointercancel', handleJumpEnd);
+        }
+        
+        console.log('Touch controls initialized successfully!');
+    }, 100);
 }
 
 // レスポンシブキャンバスの初期化
@@ -1160,7 +1200,14 @@ canvas.addEventListener('click', (e) => {
 
 // 初期化とゲーム開始
 document.addEventListener('DOMContentLoaded', () => {
-    initializeTouchControls();
+    console.log('DOM loaded, initializing game...');
     initializeResponsiveCanvas();
+    initializeTouchControls();
     gameLoop();
+});
+
+// 追加の初期化（念のため）
+window.addEventListener('load', () => {
+    console.log('Window loaded, re-initializing touch controls...');
+    initializeTouchControls();
 });

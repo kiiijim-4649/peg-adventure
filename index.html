@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -10,21 +11,21 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             background: linear-gradient(to bottom, #87CEEB, #98FB98);
             font-family: Arial, sans-serif;
             overflow: hidden;
             touch-action: manipulation;
         }
-        
+
         .game-container {
             display: flex;
             flex-direction: column;
             height: 100vh;
             width: 100vw;
         }
-        
+
         .header {
             background: rgba(0, 0, 0, 0.8);
             color: white;
@@ -33,7 +34,7 @@
             font-weight: bold;
             font-size: 18px;
         }
-        
+
         .canvas-container {
             flex: 1;
             display: flex;
@@ -41,7 +42,7 @@
             align-items: center;
             padding: 10px;
         }
-        
+
         canvas {
             border: 3px solid #2C3E50;
             background: #87CEEB;
@@ -52,7 +53,7 @@
             width: auto;
             height: auto;
         }
-        
+
         .controls {
             background: rgba(0, 0, 0, 0.8);
             color: white;
@@ -62,7 +63,7 @@
             align-items: center;
             min-height: 80px;
         }
-        
+
         .control-btn {
             background: rgba(255, 255, 255, 0.2);
             border: 2px solid white;
@@ -80,17 +81,17 @@
             touch-action: manipulation;
             transition: all 0.1s;
         }
-        
+
         .control-btn:active {
             background: rgba(255, 255, 255, 0.4);
             transform: scale(0.95);
         }
-        
+
         .control-btn.pressed {
             background: rgba(255, 255, 255, 0.5);
             transform: scale(0.9);
         }
-        
+
         .jump-btn {
             background: rgba(255, 215, 0, 0.3);
             border-color: #FFD700;
@@ -98,11 +99,11 @@
             height: 80px;
             font-size: 16px;
         }
-        
+
         .jump-btn:active {
             background: rgba(255, 215, 0, 0.6);
         }
-        
+
         .info-panel {
             display: none;
             position: absolute;
@@ -114,53 +115,53 @@
             border-radius: 5px;
             font-size: 12px;
         }
-        
+
         /* デスクトップ用 */
         @media (min-width: 768px) {
             .controls {
                 display: none;
             }
-            
+
             .info-panel {
                 display: block;
             }
-            
+
             .header {
                 font-size: 24px;
                 padding: 20px;
             }
-            
+
             canvas {
                 width: 1200px;
                 height: 600px;
             }
         }
-        
+
         /* 横向きスマホ用 */
         @media (max-width: 767px) and (orientation: landscape) {
             .header {
                 padding: 5px;
                 font-size: 14px;
             }
-            
+
             .controls {
                 min-height: 60px;
                 padding: 10px;
             }
-            
+
             .control-btn {
                 width: 50px;
                 height: 50px;
                 font-size: 20px;
             }
-            
+
             .jump-btn {
                 width: 60px;
                 height: 60px;
                 font-size: 14px;
             }
         }
-        
+
         /* 縦向きスマホ用 */
         @media (max-width: 767px) and (orientation: portrait) {
             .canvas-container {
@@ -169,22 +170,29 @@
         }
     </style>
 </head>
+
 <body>
     <div class="game-container">
         <div class="header">
             🐕 PEGの大冒険 🐕
         </div>
-        
+
         <div class="canvas-container">
             <canvas id="gameCanvas" width="1200" height="600"></canvas>
         </div>
-        
+
         <div class="controls">
-            <div class="control-btn" id="leftBtn">←</div>
-            <div class="control-btn jump-btn" id="jumpBtn">ジャンプ</div>
-            <div class="control-btn" id="rightBtn">→</div>
+            <div class="control-btn" id="leftBtn" ontouchstart="handleButtonPress('left', true)"
+                ontouchend="handleButtonPress('left', false)" onmousedown="handleButtonPress('left', true)"
+                onmouseup="handleButtonPress('left', false)">←</div>
+            <div class="control-btn jump-btn" id="jumpBtn" ontouchstart="handleButtonPress('jump', true)"
+                ontouchend="handleButtonPress('jump', false)" onmousedown="handleButtonPress('jump', true)"
+                onmouseup="handleButtonPress('jump', false)">ジャンプ</div>
+            <div class="control-btn" id="rightBtn" ontouchstart="handleButtonPress('right', true)"
+                ontouchend="handleButtonPress('right', false)" onmousedown="handleButtonPress('right', true)"
+                onmouseup="handleButtonPress('right', false)">→</div>
         </div>
-        
+
         <div class="info-panel">
             <p>← → : 移動</p>
             <p>スペース : ジャンプ</p>
@@ -193,7 +201,57 @@
             <p>⚽ ボール: 75点</p>
         </div>
     </div>
-    
+
+    <script>
+        // インライン関数でボタン操作を処理
+        function handleButtonPress(button, isPressed) {
+            console.log(`Button ${button} ${isPressed ? 'pressed' : 'released'}`);
+
+            if (typeof game === 'undefined') {
+                console.log('Game not ready yet');
+                return;
+            }
+
+            const btn = document.getElementById(button + 'Btn');
+            if (btn) {
+                if (isPressed) {
+                    btn.classList.add('pressed');
+                } else {
+                    btn.classList.remove('pressed');
+                }
+            }
+
+            switch (button) {
+                case 'left':
+                    game.keys['ArrowLeft'] = isPressed;
+                    game.keys['a'] = isPressed;
+                    break;
+                case 'right':
+                    game.keys['ArrowRight'] = isPressed;
+                    game.keys['d'] = isPressed;
+                    break;
+                case 'jump':
+                    game.keys[' '] = isPressed;
+                    game.keys['ArrowUp'] = isPressed;
+                    game.keys['w'] = isPressed;
+                    break;
+            }
+        }
+
+        // タッチイベントのデフォルト動作を防ぐ
+        document.addEventListener('touchstart', function (e) {
+            if (e.target.classList.contains('control-btn')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchend', function (e) {
+            if (e.target.classList.contains('control-btn')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
     <script src="game.js"></script>
 </body>
+
 </html>
