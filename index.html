@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PEGの大冒険</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #87CEEB, #98FB98);
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            border: 3px solid #2C3E50;
+            background: #87CEEB;
+            border-radius: 10px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #333;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="controls">
+        <p>🐕 PEGの大冒険 🐕</p>
+        <p>← → : 移動</p>
+        <p>スペース : ジャンプ</p>
+        <p>🦴 骨: 100点</p>
+        <p>🍪 おやつ: 50点</p>
+        <p>⚽ ボール: 75点</p>
+    </div>
+    <canvas id="gameCanvas" width="1200" height="600"></canvas>
+    <script src="game.js"></script>
+</body>
+
+</html>
