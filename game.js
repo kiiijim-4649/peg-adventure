@@ -820,6 +820,119 @@ document.addEventListener('keyup', (e) => {
     game.keys[e.key] = false;
 });
 
+// タッチ操作の初期化
+function initializeTouchControls() {
+    const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn');
+    const jumpBtn = document.getElementById('jumpBtn');
+    
+    if (!leftBtn || !rightBtn || !jumpBtn) return;
+    
+    // 左ボタン
+    leftBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        game.keys['ArrowLeft'] = true;
+        leftBtn.classList.add('pressed');
+    });
+    
+    leftBtn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        game.keys['ArrowLeft'] = false;
+        leftBtn.classList.remove('pressed');
+    });
+    
+    // 右ボタン
+    rightBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        game.keys['ArrowRight'] = true;
+        rightBtn.classList.add('pressed');
+    });
+    
+    rightBtn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        game.keys['ArrowRight'] = false;
+        rightBtn.classList.remove('pressed');
+    });
+    
+    // ジャンプボタン
+    jumpBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        game.keys[' '] = true;
+        jumpBtn.classList.add('pressed');
+    });
+    
+    jumpBtn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        game.keys[' '] = false;
+        jumpBtn.classList.remove('pressed');
+    });
+    
+    // マウスイベントも追加（デスクトップでのテスト用）
+    leftBtn.addEventListener('mousedown', () => {
+        game.keys['ArrowLeft'] = true;
+        leftBtn.classList.add('pressed');
+    });
+    
+    leftBtn.addEventListener('mouseup', () => {
+        game.keys['ArrowLeft'] = false;
+        leftBtn.classList.remove('pressed');
+    });
+    
+    rightBtn.addEventListener('mousedown', () => {
+        game.keys['ArrowRight'] = true;
+        rightBtn.classList.add('pressed');
+    });
+    
+    rightBtn.addEventListener('mouseup', () => {
+        game.keys['ArrowRight'] = false;
+        rightBtn.classList.remove('pressed');
+    });
+    
+    jumpBtn.addEventListener('mousedown', () => {
+        game.keys[' '] = true;
+        jumpBtn.classList.add('pressed');
+    });
+    
+    jumpBtn.addEventListener('mouseup', () => {
+        game.keys[' '] = false;
+        jumpBtn.classList.remove('pressed');
+    });
+}
+
+// レスポンシブキャンバスの初期化
+function initializeResponsiveCanvas() {
+    const canvas = document.getElementById('gameCanvas');
+    const container = document.querySelector('.canvas-container');
+    
+    function resizeCanvas() {
+        const containerRect = container.getBoundingClientRect();
+        const containerWidth = containerRect.width - 20; // padding考慮
+        const containerHeight = containerRect.height - 20;
+        
+        // アスペクト比を維持
+        const aspectRatio = 1200 / 600;
+        let newWidth = containerWidth;
+        let newHeight = containerWidth / aspectRatio;
+        
+        if (newHeight > containerHeight) {
+            newHeight = containerHeight;
+            newWidth = containerHeight * aspectRatio;
+        }
+        
+        canvas.style.width = newWidth + 'px';
+        canvas.style.height = newHeight + 'px';
+    }
+    
+    // 初期サイズ設定
+    resizeCanvas();
+    
+    // リサイズイベント
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => {
+        setTimeout(resizeCanvas, 100);
+    });
+}
+
 // 背景を描画
 function drawBackground() {
     // 空のグラデーション（時間による変化）
@@ -969,17 +1082,21 @@ function gameLoop() {
 }
 
 function drawUI() {
+    // レスポンシブなフォントサイズ
+    const scale = Math.min(canvas.width / 1200, canvas.height / 600);
+    const baseFont = Math.max(12, 16 * scale);
+    
     // スコア表示
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-    ctx.fillRect(10, 10, 150, 40);
+    ctx.fillRect(10, 10, 150 * scale, 40 * scale);
     
     ctx.fillStyle = 'white';
-    ctx.font = 'bold 16px Arial';
-    ctx.fillText(`スコア: ${game.score}`, 20, 30);
+    ctx.font = `bold ${baseFont}px Arial`;
+    ctx.fillText(`スコア: ${game.score}`, 20, 30 * scale);
     
     // 残りアイテム数
     const remainingItems = game.items.filter(item => !item.collected).length;
-    ctx.fillText(`アイテム: ${remainingItems}`, 20, 45);
+    ctx.fillText(`アイテム: ${remainingItems}`, 20, 45 * scale);
     
     // ゲームクリア判定
     if (remainingItems === 0) {
@@ -987,16 +1104,16 @@ function drawUI() {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         
         ctx.fillStyle = '#FFD700';
-        ctx.font = 'bold 48px Arial';
+        ctx.font = `bold ${Math.max(24, 48 * scale)}px Arial`;
         ctx.textAlign = 'center';
-        ctx.fillText('🎉 PEG、ゲームクリア！ 🎉', canvas.width/2, canvas.height/2 - 30);
+        ctx.fillText('🎉 PEG、ゲームクリア！ 🎉', canvas.width/2, canvas.height/2 - 30 * scale);
         
         ctx.fillStyle = 'white';
-        ctx.font = 'bold 32px Arial';
-        ctx.fillText(`最終スコア: ${game.score}`, canvas.width/2, canvas.height/2 + 20);
+        ctx.font = `bold ${Math.max(16, 32 * scale)}px Arial`;
+        ctx.fillText(`最終スコア: ${game.score}`, canvas.width/2, canvas.height/2 + 20 * scale);
         
-        ctx.font = '20px Arial';
-        ctx.fillText('F5キーでリスタート', canvas.width/2, canvas.height/2 + 60);
+        ctx.font = `${Math.max(12, 20 * scale)}px Arial`;
+        ctx.fillText('画面をタップしてリスタート', canvas.width/2, canvas.height/2 + 60 * scale);
         ctx.textAlign = 'left';
     }
 }
@@ -1013,5 +1130,37 @@ function updateParticles() {
     }
 }
 
-// ゲーム開始
-gameLoop();
+// リスタート機能
+function restartGame() {
+    game.score = 0;
+    game.particles = [];
+    player.x = 50;
+    player.y = 450;
+    player.velocityX = 0;
+    player.velocityY = 0;
+    player.onGround = false;
+    initializeItems();
+}
+
+// タップでリスタート
+canvas.addEventListener('touchstart', (e) => {
+    const remainingItems = game.items.filter(item => !item.collected).length;
+    if (remainingItems === 0) {
+        e.preventDefault();
+        restartGame();
+    }
+});
+
+canvas.addEventListener('click', (e) => {
+    const remainingItems = game.items.filter(item => !item.collected).length;
+    if (remainingItems === 0) {
+        restartGame();
+    }
+});
+
+// 初期化とゲーム開始
+document.addEventListener('DOMContentLoaded', () => {
+    initializeTouchControls();
+    initializeResponsiveCanvas();
+    gameLoop();
+});
